@@ -1,0 +1,132 @@
+{
+  "name": "RAG Managed",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b465fea7-c9d8-44d3-8682-d8c579706bce",
+      "name": "When chat message received",
+      "webhookId": "0413ffc5-3d49-4714-a271-9def4520e012"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant.\n\nWhen answering a user’s question, always include clear source details: specify the document title, the page number, the section name."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "5ee544dc-86e7-4ff4-947f-3f56c659ed82",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to use your knowledge base. Use it for all questions. You have to use it.\n\n",
+        "method": "POST",
+        "url": "https://prod-1-data.ke.pinecone.io/assistant/chat/rastrag",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key",
+              "value": "pcsk_5btk6P_FyKQUns8grDDrnVT7Fxf5ETSJt5rALcP79aBtH4e9C4Bi8YgjaiADPq3k6CopTG"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $fromAI(\"search_query\") }}\"\n    }\n  ],\n  \"stream\": false,\n  \"model\": \"gpt-4o\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        208
+      ],
+      "id": "e3f025fc-d603-42a2-a6ca-81ad176042c1",
+      "name": "Pinecone Managed"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "4c454a1d-d7f4-4c25-ada1-6260e4a7ea4a",
+      "name": "GPT 4.1 mini",
+      "credentials": {
+        "openRouterApi": {
+          "id": "nlyrRB8Fput4UeWr",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Managed": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT 4.1 mini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "60bc05bd-3146-412a-bae1-4c9f0ebf7891",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95019c07cc0052a0e739639f100f9a6449c5e9f49d70750bf1fb30cb359d1599"
+  },
+  "nodeGroups": [],
+  "id": "3zH02ijHoYipcoii",
+  "tags": []
+}
